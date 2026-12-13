@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SM BD SHOP - Marketplace</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#222}
+header{background:#0756a5;color:white;padding:15px;position:sticky;top:0;z-index:10}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:23px;font-weight:bold}
+button{border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:bold}
+.primary{background:#0756a5;color:white}
+.secondary{background:#eef3f8;color:#0756a5}
+.white{background:white;color:#0756a5}
+.danger{background:#d93636;color:white}
+.success{background:#1b8a3e;color:white}
+.whatsapp{background:#25D366;color:white;text-decoration:none;display:inline-block;padding:10px 15px;border-radius:7px;font-weight:bold;margin-top:8px;font-size:14px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:7px;font-size:15px}
+.search{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.search input, .search select{flex:1 1 130px;margin:0}
+.container{padding:15px;max-width:1100px;margin:auto}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cat{background:white;border-radius:10px;padding:14px 4px;text-align:center;cursor:pointer;border:1px solid #eee;font-size:13px}
+.cat span{display:block;font-size:27px;margin-bottom:7px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 7px #0001;display:flex;flex-direction:column}
+.card img{width:100%;height:145px;object-fit:cover;background:#eee}
+.info{padding:10px;flex-grow:1;display:flex;flex-direction:column;gap:4px}
+.card-actions{display:flex;gap:6px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.card-actions button{flex:1 1 auto;padding:9px 10px;font-size:13px}
+.price{color:#0756a5;font-weight:bold;font-size:18px;margin:2px 0}
+.muted{color:#777;font-size:12px;margin:0}
+.rating{color:#f39c12;font-size:14px}
+.panel{background:white;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 1px 4px #0001}
+.hidden{display:none!important}
+.tabs{display:flex;gap:8px;overflow:auto;padding:10px 0}
+.tabs button{white-space:nowrap}
+.badge{display:inline-block;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:bold;background:#eef3f8;color:#0756a5}
+.admin-thumb{width:100%;max-width:220px;height:140px;object-fit:cover;border-radius:8px;margin:8px 0}
+footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:30px}
+#message{display:none;margin:10px 0;color:#0756a5;font-weight:bold;overflow-wrap:anywhere}
+
+/* Modal Styling */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);display:flex;justify-content:center;align-items:center;padding:16px;z-index:100}
+.modal-content{background:white;padding:20px;border-radius:10px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto}
+
+@media(min-width:700px){
+.products{grid-template-columns:repeat(4,minmax(0,1fr))}
+.categories{grid-template-columns:repeat(8,1fr)}
+.card img{height:180px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="top">
+  <div class="logo">🛍️ SM BD SHOP</div>
+  <button type="button" class="white" id="langBtn">English</button>
+ </div>
+ <div class="search">
+  <input id="searchInput" placeholder="পণ্য খুঁজুন...">
+  <input id="locationFilter" placeholder="জেলা / এলাকা...">
+  <input id="minPrice" type="number" placeholder="সর্বনিম্ন দাম">
+  <input id="maxPrice" type="number" placeholder="সর্বোচ্চ দাম">
+  <button type="button" class="white" id="searchBtn">🔍</button>
+ </div>
+</header>
+
+<div class="container">
+
+<div class="tabs">
+ <button type="button" class="primary" id="homeTab">Home</button>
+ <button type="button" class="primary" id="authTab">Login / Register</button>
+ <button type="button" class="primary" id="postTab">Post Ad</button>
+ <button type="button" class="primary" id="dashTab">Dashboard</button>
+</div>
+
+<div id="message" class="hidden"></div>
+
+<section id="home">
+ <h2 id="welcome">বাংলাদেশের অনলাইন মার্কেটপ্লেস</h2>
+ <h2>📂 Categories</h2>
+
+ <div class="categories" id="categoryBox">
+  <div class="cat" data-cat="মোবাইল"><span>📱</span>মোবাইল</div>
+  <div class="cat" data-cat="গাড়ি"><span>🚗</span>গাড়ি</div>
+  <div class="cat" data-cat="জমি"><span>🏞️</span>জমি</div>
+  <div class="cat" data-cat="বাড়ি"><span>🏠</span>বাড়ি</div>
+  <div class="cat" data-cat="ইলেকট্রনিকস"><span>💻</span>ইলেকট্রনিকস</div>
+  <div class="cat" data-cat="ফার্নিচার"><span>🛋️</span>ফার্নিচার</div>
+  <div class="cat" data-cat="ফ্যাশন"><span>👕</span>ফ্যাশন</div>
+  <div class="cat" data-cat="অন্যান্য"><span>📦</span>অন্যান্য</div>
+ </div>
+
+ <h2 id="productHeading">🛒 নতুন বিজ্ঞাপন</h2>
+ <div id="productList" class="products">
+  <p>কোনো পণ্য পাওয়া যায়নি।</p>
+ </div>
+</section>
+
+<section id="auth" class="hidden">
+ <div class="panel">
+  <h2>Login / Register</h2>
+  <input id="name" placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <select id="role">
+   <option value="buyer">Buyer Account</option>
+   <option value="seller">Seller Account</option>
+  </select>
+  <button type="button" class="primary" id="registerBtn">Create Account</button>
+  <button type="button" class="white" id="loginBtn">Login</button>
+  <button type="button" class="danger" id="logoutBtn">Logout</button>
+ </div>
+</section>
+
+<section id="post" class="hidden">
+ <div class="panel">
+  <h2>📢 Post Your Advertisement</h2>
+  <input id="adTitle" placeholder="পণ্যের নাম">
+  <input id="adPrice" type="number" min="1" placeholder="পণ্যের দাম">
+
+  <select id="adCategory">
+   <option value="মোবাইল">মোবাইল</option>
+   <option value="গাড়ি">গাড়ি</option>
+   <option value="জমি">জমি</option>
+   <option value="বাড়ি">বাড়ি</option>
+   <option value="ইলেকট্রনিকস">ইলেকট্রনিকস</option>
+   <option value="ফার্নিচার">ফার্নিচার</option>
+   <option value="ফ্যাশন">ফ্যাশন</option>
+   <option value="অন্যান্য">অন্যান্য</option>
+  </select>
+
+  <input id="adLocation" placeholder="ঠিকানা / জেলা">
+  <input id="adPhone" type="tel" placeholder="যোগাযোগের মোবাইল নম্বর">
+  <textarea id="adDescription" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea>
+  <label>পণ্যের ছবি নির্বাচন করুন</label>
+  <input id="adImage" type="file" accept="image/*">
+  <button type="button" class="primary" id="postAdBtn">বিজ্ঞাপন পোস্ট করুন</button>
+ </div>
+</section>
+
+<section id="dashboard" class="hidden">
+ <div class="panel">
+  <h2>👤 My Dashboard</h2>
+  <div id="userDetails">Login করুন।</div>
+  <div id="savedAds" style="margin-top:15px;"></div>
+  <div id="myAds" style="margin-top:15px;"></div>
+ </div>
+
+ <div class="panel hidden" id="adminPanel">
+  <h2>🛡️ Admin Dashboard</h2>
+  <div id="adminAds"></div>
+ </div>
+</section>
+
+</div>
+
+<!-- Product Details & Review Modal -->
+<div id="productModal" class="modal hidden">
+ <div class="modal-content">
+  <button type="button" class="danger" id="closeModalBtn">বন্ধ করুন X</button>
+  <div id="modalBody"></div>
+  <hr>
+  <h3>আপনার মতামত দিন</h3>
+  <label>রেটিং:</label>
+  <select id="reviewRating">
+   <option value="5">⭐⭐⭐⭐⭐ (৫)</option>
+   <option value="4">⭐⭐⭐⭐ (৪)</option>
+   <option value="3">⭐⭐⭐ (৩)</option>
+   <option value="2">⭐⭐ (২)</option>
+   <option value="1">⭐ (১)</option>
+  </select>
+  <textarea id="reviewComment" placeholder="আপনার মন্তব্য লিখুন"></textarea>
+  <button type="button" class="primary" id="submitReviewBtn">রিভিউ জমা দিন</button>
+ </div>
+</div>
+
+<!-- Edit Ad Modal -->
+<div id="editModal" class="modal hidden">
+ <div class="modal-content">
+  <h3>✏️ বিজ্ঞাপন এডিট করুন</h3>
+  <input id="editTitle" placeholder="পণ্যের নাম">
+  <input id="editPrice" type="number" min="1" placeholder="পণ্যের দাম">
+  <select id="editCategory">
+   <option value="মোবাইল">মোবাইল</option>
+   <option value="গাড়ি">গাড়ি</option>
+   <option value="জমি">জমি</option>
+   <option value="বাড়ি">বাড়ি</option>
+   <option value="ইলেকট্রনিকস">ইলেকট্রনিকস</option>
+   <option value="ফার্নিচার">ফার্নিচার</option>
+   <option value="ফ্যাশন">ফ্যাশন</option>
+   <option value="অন্যান্য">অন্যান্য</option>
+  </select>
+  <input id="editLocation" placeholder="ঠিকানা / জেলা">
+  <input id="editPhone" type="tel" placeholder="যোগাযোগের মোবাইল নম্বর">
+  <textarea id="editDescription" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px;">
+   <button type="button" class="primary" id="saveEditBtn">সেভ করুন</button>
+   <button type="button" class="danger" id="cancelEditBtn">বাতিল</button>
+  </div>
+ </div>
+</div>
+
+<footer>
+ <h2>SM BD SHOP</h2>
+ <p>Buy • Sell • Discover</p>
+ <p>বাংলাদেশের অনলাইন মার্কেটপ্লেস</p>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDyoJETheedpyzbzdaHoYcru1spmkCvcUE",
+  authDomain: "sm-bd-shop.firebaseapp.com",
+  databaseURL: "https://sm-bd-shop-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "sm-bd-shop",
+  storageBucket: "sm-bd-shop.firebasestorage.app",
+  messagingSenderId: "127090207231",
+  appId: "1:127090207231:web:0b8ff0c90c45490cac9fca",
+  measurementId: "G-LJSPCHGPP0"
+};
+
+const CLOUD_NAME = "izmau58y";
+const UPLOAD_PRESET = "smbdshop_products";
+
+let fbAuth = null;
+let fbDb = null;
+let currentUser = null;
+let currentRole = null;
+let savedIds = [];
+let allProducts = [];
+let myAdsList = [];
+let activeCategoryFilter = null;
+let activeProductId = null;
+let editingAdId = null;
+let currentLanguage = "bn";
+
+let unsubProducts = null;
+let unsubMyAds = null;
+let unsubAdminAds = null;
+let unsubUserDoc = null;
+
+function setMsg(text){
+ const el = document.getElementById("message");
+ if(el) el.textContent = text;
+}
+
+function safe(value){
+ const d = document.createElement("div");
+ d.textContent = String(value ?? "");
+ return d.innerHTML;
+}
+
+function showPage(page){
+ ["home","auth","post","dashboard"].forEach(id=>{
+  const sec = document.getElementById(id);
+  if(sec) sec.classList.add("hidden");
+ });
+ const target = document.getElementById(page);
+ if(target) target.classList.remove("hidden");
+}
+
+function showHome(){
+ activeCategoryFilter = null;
+ document.getElementById("productHeading").textContent =
+  currentLanguage === "bn" ? "🛒 নতুন বিজ্ঞাপন" : "🛒 Latest Ads";
+ displayProducts(allProducts);
+ showPage("home");
+}
+
+function showAuth(){ showPage("auth"); }
+function showPost(){ showPage("post"); }
+function showDashboard(){
+ showPage("dashboard");
+ startDashboardListeners();
+}
+
+function toggleLanguage(){
+ currentLanguage = currentLanguage === "bn" ? "en" : "bn";
+ document.getElementById("langBtn").textContent =
+  currentLanguage === "bn" ? "English" : "বাংলা";
+ document.getElementById("welcome").textContent =
+  currentLanguage === "bn"
+   ? "বাংলাদেশের অনলাইন মার্কেটপ্লেস"
+   : "Bangladesh Online Marketplace";
+ document.getElementById("searchInput").placeholder =
+  currentLanguage === "bn" ? "পণ্য খুঁজুন..." : "Search products...";
+ document.getElementById("locationFilter").placeholder =
+  currentLanguage === "bn" ? "জেলা / এলাকা..." : "District / Area...";
+ if(!activeCategoryFilter){
+  document.getElementById("productHeading").textContent =
+   currentLanguage === "bn" ? "🛒 নতুন বিজ্ঞাপন" : "🛒 Latest Ads";
+ }
+ displayProducts(allProducts);
+}
+
+function calculateAverageRating(reviews){
+ if(!reviews || reviews.length === 0) return 0;
+ const sum = reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+ return (sum / reviews.length).toFixed(1);
+}
+
+async function toggleSaveAd(adId){
+ try{
+  ensureFirebase();
+  if(!currentUser){
+   alert("পছন্দের পণ্য সেভ করতে অনুগ্রহ করে লগইন করুন।");
+   return;
+  }
+
+  const userRef = fbDb.collection("users").doc(currentUser.uid);
+  const exists = savedIds.includes(adId);
+  const nextSaved = exists
+   ? savedIds.filter(id => id !== adId)
+   : [...savedIds, adId];
+
+  await userRef.set({ savedAds: nextSaved }, { merge: true });
+  setMsg(exists ? "Saved তালিকা থেকে সরানো হয়েছে।" : "পণ্যটি Saved তালিকায় যুক্ত হয়েছে।");
+ }catch(e){
+  setMsg("Saved আপডেট করা যায়নি: " + e.message);
+ }
+}
+
+function displayProducts(items){
+ const box = document.getElementById("productList");
+ if(!items || !items.length){
+  box.innerHTML = "<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+  return;
+ }
+
+ box.innerHTML = items.map(p=>{
+  const avgRating = calculateAverageRating(p.reviews);
+  const stars = "⭐".repeat(Math.round(avgRating)) || "নতুন";
+  const isSaved = savedIds.includes(p.id);
+  const saveLabel = isSaved ? "❤️ Saved" : "🤍 Save";
+
+  return `
+  <div class="card">
+   <img src="${safe(p.image)}" alt="Product">
+   <div class="info">
+    <b>${safe(p.title)}</b>
+    <p class="price">৳ ${Number(p.price || 0).toLocaleString("en-BD")}</p>
+    <div class="rating">${stars} (${avgRating})</div>
+    <p class="muted">📍 ${safe(p.location)}</p>
+    <p class="muted">${safe(p.category)}</p>
+    <div class="card-actions">
+     <button type="button" class="primary detail-btn" data-id="${safe(p.id)}">বিস্তারিত</button>
+     <button type="button" class="secondary save-btn" data-id="${safe(p.id)}">${saveLabel}</button>
+    </div>
+   </div>
+  </div>
+ `}).join("");
+
+ box.querySelectorAll(".detail-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>openProductModal(btn.getAttribute("data-id")));
+ });
+
+ box.querySelectorAll(".save-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>toggleSaveAd(btn.getAttribute("data-id")));
+ });
+}
+
+function openProductModal(id){
+ activeProductId = id;
+ const p = allProducts.find(x=>x.id === id);
+ if(!p) return;
+
+ const waPhone = (p.phone || "").replace(/[^0-9]/g, '');
+ const waMessage = encodeURIComponent(`হ্যালো, আমি আপনার ${p.title} প্রোডাক্টটি কিনতে আগ্রহী।`);
+ const waAnchor = `<a href="https://wa.me/88${waPhone}?text=${waMessage}" target="_blank" class="whatsapp">💬 WhatsApp-এ যোগাযোগ</a>`;
+
+ let reviewHtml = "<h4>গ্রাহকদের মতামত:</h4>";
+ if(p.reviews && p.reviews.length > 0){
+  p.reviews.forEach(r => {
+   reviewHtml += `<div style="background:#f9f9f9;padding:8px;margin-bottom:6px;border-radius:5px;">
+    <b>${safe(r.userName)}</b> (${Number(r.rating)}⭐)<br>
+    ${safe(r.comment)}
+   </div>`;
+  });
+ } else {
+  reviewHtml += "<p>এখনো কোনো রিভিউ নেই।</p>";
+ }
+
+ document.getElementById("modalBody").innerHTML = `
+  <h2>${safe(p.title)}</h2>
+  <img src="${safe(p.image)}" style="width:100%;height:200px;object-fit:cover;border-radius:5px;">
+  <p class="price">দাম: ৳ ${Number(p.price).toLocaleString("en-BD")}</p>
+  <p><b>জেলা:</b> ${safe(p.location)}</p>
+  <p><b>বিক্রেতা:</b> ${safe(p.sellerName)} (${safe(p.phone)})</p>
+  <p><b>বিস্তারিত:</b> ${safe(p.description)}</p>
+  ${waAnchor}
+  <hr>
+  ${reviewHtml}
+ `;
+
+ document.getElementById("productModal").classList.remove("hidden");
+}
+
+function closeModal(){
+ document.getElementById("productModal").classList.add("hidden");
+ activeProductId = null;
+}
+
+async function submitReview(){
+ if(!currentUser){
+  alert("রিভিউ দিতে অনুগ্রহ করে আগে লগইন করুন।");
+  return;
+ }
+ if(!activeProductId) return;
+
+ const rating = document.getElementById("reviewRating").value;
+ const comment = document.getElementById("reviewComment").value.trim();
+
+ if(!comment){
+  alert("অনুগ্রহ করে মন্তব্য লিখুন।");
+  return;
+ }
+
+ try{
+  ensureFirebase();
+  const adRef = fbDb.collection("ads").doc(activeProductId);
+  const adSnap = await adRef.get();
+
+  if(!adSnap.exists) throw new Error("প্রোডাক্টটি পাওয়া যায়নি।");
+
+  const p = adSnap.data();
+  const currentReviews = Array.isArray(p.reviews) ? p.reviews : [];
+
+  const alreadyReviewed = currentReviews.some(r => r.userId === currentUser.uid);
+  if(alreadyReviewed){
+   alert("আপনি ইতিমধ্যে এই পণ্যটিতে একটি রিভিউ দিয়েছেন।");
+   return;
+  }
+
+  currentReviews.push({
+   userId: currentUser.uid,
+   userName: currentUser.displayName || "গ্রাহক",
+   rating: Number(rating),
+   comment: comment,
+   createdAt: new Date().toISOString()
+  });
+
+  await adRef.update({ reviews: currentReviews });
+
+  document.getElementById("reviewComment").value = "";
+  alert("আপনার রিভিউটি জমা দেওয়া হয়েছে!");
+  allProducts = allProducts.map(item =>
+   item.id === activeProductId ? { ...item, reviews: currentReviews } : item
+  );
+  openProductModal(activeProductId);
+ } catch(e){
+  alert("রিভিউ জমা দেওয়া সম্ভব হয়নি: " + e.message);
+ }
+}
+
+async function uploadSMImage(file){
+ if(!file || !file.type.startsWith("image/"))
+  throw new Error("সঠিক ছবি নির্বাচন করুন");
+
+ const formData = new FormData();
+ formData.append("file", file);
+ formData.append("upload_preset", UPLOAD_PRESET);
+
+ const response = await fetch(
+  `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+  { method: "POST", body: formData }
+ );
+ const result = await response.json();
+
+ if(!response.ok)
+  throw new Error(result.error?.message || "ছবি Upload হয়নি");
+
+ return result.secure_url;
+}
+
+function ensureFirebase(){
+ if(!fbAuth || !fbDb){
+  throw new Error("Firebase SDK লোড হয়নি। ইন্টারনেট সংযোগ চেক করুন।");
+ }
+}
+
+async function register(){
+ try{
+  ensureFirebase();
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
+
+  if(!name || !email || password.length < 6)
+   throw new Error("নাম, Email এবং কমপক্ষে ৬ অক্ষরের Password দিন");
+
+  const result = await fbAuth.createUserWithEmailAndPassword(email, password);
+
+  await fbDb.collection("users").doc(result.user.uid).set({
+   name: name,
+   email: email,
+   role: role,
+   savedAds: [],
+   createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  await result.user.updateProfile({ displayName: name });
+  currentUser = result.user;
+  currentRole = role;
+
+  setMsg("অ্যাকাউন্ট তৈরি হয়েছে!");
+  showHome();
+ }catch(e){
+  setMsg(e.message || "অ্যাকাউন্ট তৈরি করা যায়নি");
+ }
+}
+
+async function login(){
+ try{
+  ensureFirebase();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password) throw new Error("Email ও Password দিন");
+
+  await fbAuth.signInWithEmailAndPassword(email, password);
+  setMsg("Login successful!");
+  showHome();
+ }catch(e){
+  setMsg(e.message || "Login ব্যর্থ হয়েছে");
+ }
+}
+
+async function logout(){
+ try{
+  ensureFirebase();
+  await fbAuth.signOut();
+  setMsg("Logout successful");
+  showHome();
+ }catch(e){
+  setMsg(e.message || "Logout ব্যর্থ হয়েছে");
+ }
+}
+
+async function postAd(){
+ try{
+  ensureFirebase();
+  if(!currentUser) throw new Error("আগে Login করুন");
+
+  if(currentRole !== "seller" && currentRole !== "admin")
+   throw new Error("বিজ্ঞাপন দিতে Seller Account প্রয়োজন");
+
+  const title = document.getElementById("adTitle").value.trim();
+  const price = Number(document.getElementById("adPrice").value);
+  const category = document.getElementById("adCategory").value;
+  const location = document.getElementById("adLocation").value.trim();
+  const phone = document.getElementById("adPhone").value.trim();
+  const description = document.getElementById("adDescription").value.trim();
+  const file = document.getElementById("adImage").files[0];
+
+  if(!title || !price || price <= 0 || !location || !phone || !file)
+   throw new Error("সব তথ্য এবং একটি ছবি দিন");
+
+  if(file.size > 5 * 1024 * 1024)
+   throw new Error("ছবির সাইজ ৫ MB-এর কম রাখুন");
+
+  setMsg("ছবি Upload হচ্ছে...");
+  const imageUrl = await uploadSMImage(file);
+
+  await fbDb.collection("ads").add({
+   title: title,
+   price: price,
+   category: category,
+   location: location,
+   phone: phone,
+   description: description,
+   image: imageUrl,
+   sellerId: currentUser.uid,
+   sellerName: currentUser.displayName || "",
+   status: "pending",
+   reviews: [],
+   createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  setMsg("বিজ্ঞাপন জমা হয়েছে। Admin অনুমোদনের পর দেখা যাবে।");
+  ["adTitle","adPrice","adLocation","adPhone","adDescription","adImage"]
+   .forEach(id=>document.getElementById(id).value = "");
+
+  showDashboard();
+ }catch(e){
+  setMsg(e.message || "বিজ্ঞাপন পোস্ট করা যায়নি");
+ }
+}
+
+function openEditModal(adId){
+ const ad = myAdsList.find(item => item.id === adId);
+ if(!ad) return;
+
+ editingAdId = adId;
+ document.getElementById("editTitle").value = ad.title || "";
+ document.getElementById("editPrice").value = ad.price || "";
+ document.getElementById("editCategory").value = ad.category || "অন্যান্য";
+ document.getElementById("editLocation").value = ad.location || "";
+ document.getElementById("editPhone").value = ad.phone || "";
+ document.getElementById("editDescription").value = ad.description || "";
+ document.getElementById("editModal").classList.remove("hidden");
+}
+
+function closeEditModal(){
+ editingAdId = null;
+ document.getElementById("editModal").classList.add("hidden");
+}
+
+async function saveEditedAd(){
+ try{
+  ensureFirebase();
+  if(!currentUser || !editingAdId) return;
+
+  const title = document.getElementById("editTitle").value.trim();
+  const price = Number(document.getElementById("editPrice").value);
+  const category = document.getElementById("editCategory").value;
+  const location = document.getElementById("editLocation").value.trim();
+  const phone = document.getElementById("editPhone").value.trim();
+  const description = document.getElementById("editDescription").value.trim();
+
+  if(!title || !price || price <= 0 || !location || !phone){
+   throw new Error("সব প্রয়োজনীয় তথ্য সঠিকভাবে দিন।");
+  }
+
+  const ref = fbDb.collection("ads").doc(editingAdId);
+  const snap = await ref.get();
+  if(!snap.exists || snap.data().sellerId !== currentUser.uid){
+   throw new Error("এই বিজ্ঞাপনটি এডিট করার অনুমতি নেই।");
+  }
+
+  await ref.update({
+   title,
+   price,
+   category,
+   location,
+   phone,
+   description,
+   updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  setMsg("বিজ্ঞাপনটি সফলভাবে আপডেট হয়েছে।");
+  closeEditModal();
+ }catch(e){
+  setMsg("আপডেট করা যায়নি: " + e.message);
+ }
+}
+
+function searchProducts(){
+ const q = document.getElementById("searchInput").value.trim().toLowerCase();
+ const locQ = document.getElementById("locationFilter").value.trim().toLowerCase();
+ const minPrice = Number(document.getElementById("minPrice").value) || 0;
+ const maxPrice = Number(document.getElementById("maxPrice").value) || Infinity;
+
+ const baseList = activeCategoryFilter
+  ? allProducts.filter(p=>p.category === activeCategoryFilter)
+  : allProducts;
+
+ const result = baseList.filter(p=>{
+  const matchesSearch = !q || [p.title, p.category, p.location, p.description]
+   .some(v=>String(v || "").toLowerCase().includes(q));
+  const matchesLocation = !locQ || String(p.location || "").toLowerCase().includes(locQ);
+  const matchesPrice = Number(p.price) >= minPrice && Number(p.price) <= maxPrice;
+  return matchesSearch && matchesLocation && matchesPrice;
+ });
+
+ displayProducts(result);
+ showPage("home");
+}
+
+function filterCategory(category){
+ activeCategoryFilter = category;
+ const result = allProducts.filter(p=>p.category === category);
+ document.getElementById("productHeading").textContent = category;
+ displayProducts(result);
+ showPage("home");
+}
+
+function startProductsListener(){
+ if(!fbDb) return;
+ if(unsubProducts) unsubProducts();
+
+ unsubProducts = fbDb
+  .collection("ads")
+  .where("status", "==", "approved")
+  .onSnapshot(snap=>{
+   allProducts = snap.docs.map(d=>({ id: d.id, ...d.data() }));
+   allProducts.sort((a,b)=> (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+   const listToShow = activeCategoryFilter
+    ? allProducts.filter(p=>p.category === activeCategoryFilter)
+    : allProducts;
+   displayProducts(listToShow);
+   renderSavedAds();
+  }, err=>{
+   document.getElementById("productList").textContent = "পণ্য লোড হয়নি: " + err.message;
+  });
+}
+
+function renderSavedAds(){
+ const box = document.getElementById("savedAds");
+ if(!box) return;
+ if(!currentUser){
+  box.innerHTML = "";
+  return;
+ }
+
+ const savedItems = allProducts.filter(p => savedIds.includes(p.id));
+ box.innerHTML = `<h3>❤️ সেভ করা পণ্য (${savedItems.length})</h3>`;
+ if(!savedItems.length){
+  box.innerHTML += "<p>আপনি এখনো কোনো পণ্য সেভ করেননি।</p>";
+  return;
+ }
+
+ savedItems.forEach(p=>{
+  const div = document.createElement("div");
+  div.className = "panel";
+  div.innerHTML = `
+   <b>${safe(p.title)}</b>
+   <p>৳ ${Number(p.price || 0).toLocaleString("en-BD")} | 📍 ${safe(p.location)}</p>
+  `;
+
+  const viewBtn = document.createElement("button");
+  viewBtn.type = "button";
+  viewBtn.className = "primary";
+  viewBtn.textContent = "বিস্তারিত";
+  viewBtn.style.marginRight = "8px";
+  viewBtn.addEventListener("click", ()=>openProductModal(p.id));
+
+  const removeBtn = document.createElement("button");
+  removeBtn.type = "button";
+  removeBtn.className = "danger";
+  removeBtn.textContent = "সরান";
+  removeBtn.addEventListener("click", ()=>toggleSaveAd(p.id));
+
+  div.append(viewBtn, removeBtn);
+  box.appendChild(div);
+ });
+}
+
+function cleanupDashboardListeners(){
+ if(unsubMyAds){ unsubMyAds(); unsubMyAds = null; }
+ if(unsubAdminAds){ unsubAdminAds(); unsubAdminAds = null; }
+}
+
+function startDashboardListeners(){
+ const details = document.getElementById("userDetails");
+ const myAds = document.getElementById("myAds");
+ const savedBox = document.getElementById("savedAds");
+ const adminPanel = document.getElementById("adminPanel");
+
+ cleanupDashboardListeners();
+
+ if(!currentUser){
+  details.textContent = "Dashboard দেখতে Login করুন।";
+  myAds.innerHTML = "";
+  savedBox.innerHTML = "";
+  adminPanel.classList.add("hidden");
+  return;
+ }
+
+ details.textContent = "নাম: " + (currentUser.displayName || "User") +
+  " | Email: " + currentUser.email +
+  " | Account: " + (currentRole || "buyer");
+
+ renderSavedAds();
+
+ if(!fbDb) return;
+
+ unsubMyAds = fbDb
+  .collection("ads")
+  .where("sellerId", "==", currentUser.uid)
+  .onSnapshot(snap=>{
+   myAdsList = [];
+   snap.forEach(doc => myAdsList.push({ id: doc.id, ...doc.data() }));
+
+   myAds.innerHTML = "<h3>📢 আমার বিজ্ঞাপন</h3>";
+   if(!myAdsList.length){
+    myAds.innerHTML += "<p>আপনার কোনো বিজ্ঞাপন নেই।</p>";
+    return;
+   }
+   myAdsList.forEach(p=>{
+    const div = document.createElement("div");
+    div.className = "panel";
+    div.innerHTML = `
+     <b>${safe(p.title)}</b> <span class="badge">${safe(p.status)}</span>
+     <p>৳ ${Number(p.price || 0).toLocaleString("en-BD")} | 📍 ${safe(p.location)} | 📞 ${safe(p.phone)}</p>
+     <p class="muted">${safe(p.description)}</p>
+    `;
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "primary";
+    editBtn.textContent = "Edit";
+    editBtn.style.marginRight = "8px";
+    editBtn.addEventListener("click", ()=>openEditModal(p.id));
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "danger";
+    btn.textContent = "Delete";
+    btn.addEventListener("click", ()=>deleteAd(p.id));
+
+    div.append(editBtn, btn);
+    myAds.appendChild(div);
+   });
+  }, err=>{
+   setMsg(err.message);
+  });
+
+ if(currentRole === "admin"){
+  adminPanel.classList.remove("hidden");
+  startAdminAdsListener();
+ }else{
+  adminPanel.classList.add("hidden");
+ }
+}
+
+async function deleteAd(id){
+ try{
+  ensureFirebase();
+  const ref = fbDb.collection("ads").doc(id);
+  const snap = await ref.get();
+  if(!snap.exists || (snap.data().sellerId !== currentUser.uid && currentRole !== "admin"))
+   throw new Error("এই বিজ্ঞাপনটি Delete করার অনুমতি নেই");
+
+  await ref.delete();
+  setMsg("বিজ্ঞাপন Delete হয়েছে");
+ }catch(e){
+  setMsg(e.message);
+ }
+}
+
+function startAdminAdsListener(){
+ if(currentRole !== "admin" || !fbDb) return;
+ if(unsubAdminAds) unsubAdminAds();
+
+ const box = document.getElementById("adminAds");
+ box.textContent = "Loading...";
+
+ unsubAdminAds = fbDb.collection("ads").onSnapshot(snap=>{
+  box.innerHTML = "";
+  if(snap.empty){
+   box.innerHTML = "<p>কোনো বিজ্ঞাপন নেই।</p>";
+   return;
+  }
+  snap.forEach(doc=>{
+   const p = doc.data();
+   const div = document.createElement("div");
+   div.className = "panel";
+   div.innerHTML = `
+    <b>${safe(p.title)}</b> <span class="badge">${safe(p.status)}</span>
+    <img src="${safe(p.image)}" alt="Ad Image" class="admin-thumb">
+    <p><b>দাম:</b> ৳ ${Number(p.price || 0).toLocaleString("en-BD")}</p>
+    <p><b>ক্যাটাগরি:</b> ${safe(p.category)} | <b>জেলা:</b> ${safe(p.location)}</p>
+    <p><b>বিক্রেতা:</b> ${safe(p.sellerName || "Seller")} | <b>ফোন:</b> ${safe(p.phone)}</p>
+    <p><b>বিস্তারিত:</b> ${safe(p.description || "নেই")}</p>
+   `;
+
+   const approve = document.createElement("button");
+   approve.type = "button";
+   approve.className = "primary";
+   approve.textContent = "Approve";
+   approve.style.marginRight = "8px";
+   approve.addEventListener("click", ()=>approveAd(doc.id));
+
+   const del = document.createElement("button");
+   del.type = "button";
+   del.className = "danger";
+   del.textContent = "Delete";
+   del.addEventListener("click", ()=>adminDeleteAd(doc.id));
+
+   div.append(approve, del);
+   box.appendChild(div);
+  });
+ }, err=>{
+  box.textContent = err.message;
+ });
+}
+
+async function approveAd(id){
+ if(currentRole !== "admin") return setMsg("Admin only");
+ try{
+  await fbDb.collection("ads").doc(id).update({ status: "approved" });
+  setMsg("Advertisement approved");
+ }catch(e){
+  setMsg(e.message);
+ }
+}
+
+async function adminDeleteAd(id){
+ if(currentRole !== "admin") return setMsg("Admin only");
+ try{
+  await fbDb.collection("ads").doc(id).delete();
+  setMsg("Advertisement deleted");
+ }catch(e){
+  setMsg(e.message);
+ }
+}
+
+document.getElementById("langBtn").addEventListener("click", toggleLanguage);
+document.getElementById("searchBtn").addEventListener("click", searchProducts);
+document.getElementById("searchInput").addEventListener("keydown", (e)=>{ if(e.key === 'Enter') searchProducts(); });
+document.getElementById("locationFilter").addEventListener("keydown", (e)=>{ if(e.key === 'Enter') searchProducts(); });
+document.getElementById("minPrice").addEventListener("keydown", (e)=>{ if(e.key === 'Enter') searchProducts(); });
+document.getElementById("maxPrice").addEventListener("keydown", (e)=>{ if(e.key === 'Enter') searchProducts(); });
+
+document.getElementById("homeTab").addEventListener("click", showHome);
+document.getElementById("authTab").addEventListener("click", showAuth);
+document.getElementById("postTab").addEventListener("click", showPost);
+document.getElementById("dashTab").addEventListener("click", showDashboard);
+
+document.getElementById("registerBtn").addEventListener("click", register);
+document.getElementById("loginBtn").addEventListener("click", login);
+document.getElementById("logoutBtn").addEventListener("click", logout);
+document.getElementById("postAdBtn").addEventListener("click", postAd);
+document.getElementById("submitReviewBtn").addEventListener("click", submitReview);
+document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+document.getElementById("saveEditBtn").addEventListener("click", saveEditedAd);
+document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+
+document.querySelectorAll("#categoryBox .cat").forEach(catEl=>{
+ catEl.addEventListener("click", ()=>filterCategory(catEl.getAttribute("data-cat")));
+});
+
+try{
+ if(typeof firebase !== "undefined"){
+  if(!firebase.apps.length){
+   firebase.initializeApp(firebaseConfig);
+  }
+  fbAuth = firebase.auth();
+  fbDb = firebase.firestore();
+
+  startProductsListener();
+
+  fbAuth.onAuthStateChanged(user=>{
+   currentUser = user;
+   currentRole = null;
+   savedIds = [];
+   if(unsubUserDoc){ unsubUserDoc(); unsubUserDoc = null; }
+   cleanupDashboardListeners();
+
+   if(user){
+    unsubUserDoc = fbDb.collection("users").doc(user.uid).onSnapshot(snap=>{
+     const data = snap.exists ? snap.data() : {};
+     currentRole = data.role || null;
+     savedIds = Array.isArray(data.savedAds) ? data.savedAds : [];
+     displayProducts(activeCategoryFilter
+      ? allProducts.filter(p=>p.category === activeCategoryFilter)
+      : allProducts);
+     renderSavedAds();
+     if(!document.getElementById("dashboard").classList.contains("hidden")){
+      startDashboardListeners();
+     }
+    }, err=>{
+     setMsg("User তথ্য লোড হয়নি: " + err.message);
+    });
+   }else{
+    displayProducts(activeCategoryFilter
+     ? allProducts.filter(p=>p.category === activeCategoryFilter)
+     : allProducts);
+    if(!document.getElementById("dashboard").classList.contains("hidden")){
+     startDashboardListeners();
+    }
+   }
+  });
+
+  setMsg("সম্পূর্ণ আপডেটেড কোড প্রস্তুত।");
+ }else{
+  setMsg("Firebase SDK লোড হয়নি।");
+ }
+}catch(e){
+ setMsg("Firebase শুরু করতে সমস্যা: " + e.message);
+}
+</script>
+</body>
+</html>
