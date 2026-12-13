@@ -8,9 +8,27 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#222}
-header{background:#0756a5;color:white;padding:15px;position:sticky;top:0;z-index:10}
+header{background:#0756a5;color:white;padding:14px 15px;position:sticky;top:0;z-index:10}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{font-size:23px;font-weight:bold}
+.marquee-wrap{overflow:hidden;white-space:nowrap;flex:1;min-width:0}
+.logo{
+  display:inline-block;
+  font-size:22px;
+  font-weight:bold;
+  padding-left:100%;
+  animation: slideRightToLeft 9s linear infinite, rainbowText 4s linear infinite;
+}
+@keyframes slideRightToLeft{
+  0%{ transform: translateX(0%); }
+  100%{ transform: translateX(-100%); }
+}
+@keyframes rainbowText{
+  0%{ color: #ffeb3b; }
+  25%{ color: #00f5d4; }
+  50%{ color: #ff9ebb; }
+  75%{ color: #ffd166; }
+  100%{ color: #ffeb3b; }
+}
 button{border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:bold}
 .primary{background:#0756a5;color:white}
 .secondary{background:#eef3f8;color:#0756a5}
@@ -21,10 +39,20 @@ button{border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:b
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:7px;font-size:15px;background:white;color:#222}
 .search{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .search input, .search select{flex:1 1 130px;margin:0}
+.search button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .container{padding:15px;max-width:1100px;margin:auto}
 .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.cat{background:white;border-radius:10px;padding:14px 4px;text-align:center;cursor:pointer;border:1px solid #eee;font-size:13px}
-.cat span{display:block;font-size:27px;margin-bottom:7px}
+.cat{background:white;border-radius:10px;padding:14px 6px;text-align:center;cursor:pointer;border:1px solid #eee;font-size:13px;font-weight:600}
+.cat-tag{
+  display:inline-block;
+  background:#e8f1fb;
+  color:#0756a5;
+  border-radius:6px;
+  padding:4px 8px;
+  font-size:11px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
 .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 7px #0001;display:flex;flex-direction:column}
 .card img{width:100%;height:145px;object-fit:cover;background:#eee}
@@ -33,7 +61,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd
 .card-actions button{flex:1 1 auto;padding:9px 10px;font-size:13px}
 .price{color:#0756a5;font-weight:bold;font-size:18px;margin:2px 0}
 .muted{color:#777;font-size:12px;margin:0}
-.rating{color:#f39c12;font-size:14px}
+.rating{color:#d97706;font-size:13px;font-weight:bold}
 .panel{background:white;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 1px 4px #0001}
 .hidden{display:none!important}
 .tabs{display:flex;gap:8px;overflow:auto;padding:10px 0}
@@ -59,7 +87,9 @@ footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:
 
 <header>
  <div class="top">
-  <div class="logo">SM BD SHOP</div>
+  <div class="marquee-wrap">
+   <div class="logo">SM BD SHOP</div>
+  </div>
   <button type="button" class="white" id="langBtn">English</button>
  </div>
  <div class="search">
@@ -67,7 +97,13 @@ footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:
   <input id="locationFilter" placeholder="জেলা / এলাকা...">
   <input id="minPrice" type="number" placeholder="সর্বনিম্ন দাম">
   <input id="maxPrice" type="number" placeholder="সর্বোচ্চ দাম">
-  <button type="button" class="white" id="searchBtn">🔍</button>
+  <button type="button" class="white" id="searchBtn" aria-label="খুঁজুন">
+   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"></circle>
+    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+   </svg>
+   <span>খুঁজুন</span>
+  </button>
  </div>
 </header>
 
@@ -84,20 +120,20 @@ footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:
 
 <section id="home">
  <h2 id="welcome">বাংলাদেশের অনলাইন মার্কেটপ্লেস</h2>
- <h2>📂 Categories</h2>
+ <h2 id="categoryHeading">ক্যাটাগরিসমূহ</h2>
 
  <div class="categories" id="categoryBox">
-  <div class="cat" data-cat="মোবাইল"><span>📱</span>মোবাইল</div>
-  <div class="cat" data-cat="গাড়ি"><span>🚗</span>গাড়ি</div>
-  <div class="cat" data-cat="জমি"><span>🏞️</span>জমি</div>
-  <div class="cat" data-cat="বাড়ি"><span>🏠</span>বাড়ি</div>
-  <div class="cat" data-cat="ইলেকট্রনিকস"><span>💻</span>ইলেকট্রনিকস</div>
-  <div class="cat" data-cat="ফার্নিচার"><span>🛋️</span>ফার্নিচার</div>
-  <div class="cat" data-cat="ফ্যাশন"><span>👕</span>ফ্যাশন</div>
-  <div class="cat" data-cat="অন্যান্য"><span>📦</span>অন্যান্য</div>
+  <div class="cat" data-cat="মোবাইল"><span class="cat-tag">MOB</span>মোবাইল</div>
+  <div class="cat" data-cat="গাড়ি"><span class="cat-tag">CAR</span>গাড়ি</div>
+  <div class="cat" data-cat="জমি"><span class="cat-tag">LAND</span>জমি</div>
+  <div class="cat" data-cat="বাড়ি"><span class="cat-tag">HOME</span>বাড়ি</div>
+  <div class="cat" data-cat="ইলেকট্রনিকস"><span class="cat-tag">ELEC</span>ইলেকট্রনিকস</div>
+  <div class="cat" data-cat="ফার্নিচার"><span class="cat-tag">FURN</span>ফার্নিচার</div>
+  <div class="cat" data-cat="ফ্যাশন"><span class="cat-tag">FASH</span>ফ্যাশন</div>
+  <div class="cat" data-cat="অন্যান্য"><span class="cat-tag">MORE</span>অন্যান্য</div>
  </div>
 
- <h2 id="productHeading">🛒 নতুন বিজ্ঞাপন</h2>
+ <h2 id="productHeading">নতুন বিজ্ঞাপন</h2>
  <div id="productList" class="products">
   <p>কোনো পণ্য পাওয়া যায়নি।</p>
  </div>
@@ -131,7 +167,7 @@ footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:
 
 <section id="post" class="hidden">
  <div class="panel">
-  <h2>📢 Post Your Advertisement</h2>
+  <h2>Post Your Advertisement</h2>
   <input id="adTitle" placeholder="পণ্যের নাম">
   <input id="adPrice" type="number" min="1" placeholder="পণ্যের দাম">
 
@@ -157,7 +193,7 @@ footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:
 
 <section id="dashboard" class="hidden">
  <div class="panel">
-  <h2>👤 My Dashboard</h2>
+  <h2>My Dashboard</h2>
   <div id="userDetails">Login করুন।</div>
   <button type="button" class="secondary" id="goLoginFromDashBtn" style="margin-top:10px;">Login পেজে যান</button>
   <div id="savedAds" style="margin-top:15px;"></div>
@@ -165,7 +201,7 @@ footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:
  </div>
 
  <div class="panel hidden" id="adminPanel">
-  <h2>🛡️ Admin Dashboard</h2>
+  <h2>Admin Dashboard</h2>
   <div id="adminAds"></div>
  </div>
 </section>
@@ -181,11 +217,11 @@ footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:
   <h3>আপনার মতামত দিন</h3>
   <label>রেটিং:</label>
   <select id="reviewRating">
-   <option value="5">⭐⭐⭐⭐⭐ (৫)</option>
-   <option value="4">⭐⭐⭐⭐ (৪)</option>
-   <option value="3">⭐⭐⭐ (৩)</option>
-   <option value="2">⭐⭐ (২)</option>
-   <option value="1">⭐ (১)</option>
+   <option value="5">5 / 5 - সেরা</option>
+   <option value="4">4 / 5 - ভালো</option>
+   <option value="3">3 / 5 - মোটামুটি</option>
+   <option value="2">2 / 5 - কম ভালো</option>
+   <option value="1">1 / 5 - খারাপ</option>
   </select>
   <textarea id="reviewComment" placeholder="আপনার মন্তব্য লিখুন"></textarea>
   <button type="button" class="primary" id="submitReviewBtn">রিভিউ জমা দিন</button>
@@ -195,7 +231,7 @@ footer{background:#12304d;color:white;text-align:center;padding:25px;margin-top:
 <!-- Edit Ad Modal -->
 <div id="editModal" class="modal hidden">
  <div class="modal-content">
-  <h3>✏️ বিজ্ঞাপন এডিট করুন</h3>
+  <h3>বিজ্ঞাপন এডিট করুন</h3>
   <input id="editTitle" placeholder="পণ্যের নাম">
   <input id="editPrice" type="number" min="1" placeholder="পণ্যের দাম">
   <select id="editCategory">
@@ -286,7 +322,7 @@ function showPage(page){
 function showHome(){
  activeCategoryFilter = null;
  document.getElementById("productHeading").textContent =
-  currentLanguage === "bn" ? "🛒 নতুন বিজ্ঞাপন" : "🛒 Latest Ads";
+  currentLanguage === "bn" ? "নতুন বিজ্ঞাপন" : "Latest Ads";
  displayProducts(allProducts);
  showPage("home");
 }
@@ -306,13 +342,15 @@ function toggleLanguage(){
   currentLanguage === "bn"
    ? "বাংলাদেশের অনলাইন মার্কেটপ্লেস"
    : "Bangladesh Online Marketplace";
+ document.getElementById("categoryHeading").textContent =
+  currentLanguage === "bn" ? "ক্যাটাগরিসমূহ" : "Categories";
  document.getElementById("searchInput").placeholder =
   currentLanguage === "bn" ? "পণ্য খুঁজুন..." : "Search products...";
  document.getElementById("locationFilter").placeholder =
   currentLanguage === "bn" ? "জেলা / এলাকা..." : "District / Area...";
  if(!activeCategoryFilter){
   document.getElementById("productHeading").textContent =
-   currentLanguage === "bn" ? "🛒 নতুন বিজ্ঞাপন" : "🛒 Latest Ads";
+   currentLanguage === "bn" ? "নতুন বিজ্ঞাপন" : "Latest Ads";
  }
  displayProducts(allProducts);
 }
@@ -353,9 +391,9 @@ function displayProducts(items){
 
  box.innerHTML = items.map(p=>{
   const avgRating = calculateAverageRating(p.reviews);
-  const stars = "⭐".repeat(Math.round(avgRating)) || "নতুন";
+  const ratingText = avgRating > 0 ? `রেটিং: ${avgRating}/5` : "নতুন";
   const isSaved = savedIds.includes(p.id);
-  const saveLabel = isSaved ? "❤️ Saved" : "🤍 Save";
+  const saveLabel = isSaved ? "Saved" : "Save";
 
   return `
   <div class="card">
@@ -363,12 +401,12 @@ function displayProducts(items){
    <div class="info">
     <b>${safe(p.title)}</b>
     <p class="price">৳ ${Number(p.price || 0).toLocaleString("en-BD")}</p>
-    <div class="rating">${stars} (${avgRating})</div>
-    <p class="muted">📍 ${safe(p.location)}</p>
+    <div class="rating">${safe(ratingText)}</div>
+    <p class="muted">এলাকা: ${safe(p.location)}</p>
     <p class="muted">${safe(p.category)}</p>
     <div class="card-actions">
      <button type="button" class="primary detail-btn" data-id="${safe(p.id)}">বিস্তারিত</button>
-     <button type="button" class="secondary save-btn" data-id="${safe(p.id)}">${saveLabel}</button>
+     <button type="button" class="secondary save-btn" data-id="${safe(p.id)}">${safe(saveLabel)}</button>
     </div>
    </div>
   </div>
@@ -390,13 +428,13 @@ function openProductModal(id){
 
  const waPhone = (p.phone || "").replace(/[^0-9]/g, '');
  const waMessage = encodeURIComponent(`হ্যালো, আমি আপনার ${p.title} প্রোডাক্টটি কিনতে আগ্রহী।`);
- const waAnchor = `<a href="https://wa.me/88${waPhone}?text=${waMessage}" target="_blank" class="whatsapp">💬 WhatsApp-এ যোগাযোগ</a>`;
+ const waAnchor = `<a href="https://wa.me/88${waPhone}?text=${waMessage}" target="_blank" class="whatsapp">WhatsApp-এ যোগাযোগ</a>`;
 
  let reviewHtml = "<h4>গ্রাহকদের মতামত:</h4>";
  if(p.reviews && p.reviews.length > 0){
   p.reviews.forEach(r => {
    reviewHtml += `<div style="background:#f9f9f9;padding:8px;margin-bottom:6px;border-radius:5px;">
-    <b>${safe(r.userName)}</b> (${Number(r.rating)}⭐)<br>
+    <b>${safe(r.userName)}</b> (${Number(r.rating)}/5)<br>
     ${safe(r.comment)}
    </div>`;
   });
@@ -729,7 +767,7 @@ function renderSavedAds(){
  }
 
  const savedItems = allProducts.filter(p => savedIds.includes(p.id));
- box.innerHTML = `<h3>❤️ সেভ করা পণ্য (${savedItems.length})</h3>`;
+ box.innerHTML = `<h3>সেভ করা পণ্য (${savedItems.length})</h3>`;
  if(!savedItems.length){
   box.innerHTML += "<p>আপনি এখনো কোনো পণ্য সেভ করেননি।</p>";
   return;
@@ -740,7 +778,7 @@ function renderSavedAds(){
   div.className = "panel";
   div.innerHTML = `
    <b>${safe(p.title)}</b>
-   <p>৳ ${Number(p.price || 0).toLocaleString("en-BD")} | 📍 ${safe(p.location)}</p>
+   <p>৳ ${Number(p.price || 0).toLocaleString("en-BD")} | এলাকা: ${safe(p.location)}</p>
   `;
 
   const viewBtn = document.createElement("button");
@@ -800,7 +838,7 @@ function startDashboardListeners(){
    myAdsList = [];
    snap.forEach(doc => myAdsList.push({ id: doc.id, ...doc.data() }));
 
-   myAds.innerHTML = "<h3>📢 আমার বিজ্ঞাপন</h3>";
+   myAds.innerHTML = "<h3>আমার বিজ্ঞাপন</h3>";
    if(!myAdsList.length){
     myAds.innerHTML += "<p>আপনার কোনো বিজ্ঞাপন নেই।</p>";
     return;
@@ -810,7 +848,7 @@ function startDashboardListeners(){
     div.className = "panel";
     div.innerHTML = `
      <b>${safe(p.title)}</b> <span class="badge">${safe(p.status)}</span>
-     <p>৳ ${Number(p.price || 0).toLocaleString("en-BD")} | 📍 ${safe(p.location)} | 📞 ${safe(p.phone)}</p>
+     <p>৳ ${Number(p.price || 0).toLocaleString("en-BD")} | এলাকা: ${safe(p.location)} | ফোন: ${safe(p.phone)}</p>
      <p class="muted">${safe(p.description)}</p>
     `;
 
@@ -992,7 +1030,7 @@ try{
    }
   });
 
-  setMsg("");
+  setMsg("প্রস্তুত");
  }else{
   setMsg("Firebase SDK লোড হয়নি।");
  }
